@@ -4,261 +4,334 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ผู้เข้าแข่งขัน</title>
+<title>ระบบคัดเลือกนักกีฬา</title>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
 body {
   font-family:'Inter','Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
   background: linear-gradient(135deg,#0f0f1e 0%,#1a1a2e 50%,#16213e 100%);
-  min-height:100vh; padding:40px 20px; color:#e0e0e0; position:relative; overflow-x:hidden;
+  min-height:100vh; padding:40px 20px; color:#e0e0e0;
 }
-body::before {
-  content:''; position:fixed; top:0; left:0; width:100%; height:100%;
-  background:
-    radial-gradient(circle at 20% 50%, rgba(120,119,198,0.1) 0%, transparent 50%),
-    radial-gradient(circle at 80% 80%, rgba(255,107,107,0.1) 0%, transparent 50%),
-    radial-gradient(circle at 40% 20%, rgba(72,219,251,0.1) 0%, transparent 50%);
-  pointer-events:none; z-index:0;
-}
-.container { max-width:1200px; margin:0 auto; position:relative; z-index:1; }
-.header { text-align:center; margin-bottom:50px; animation:fadeInDown 0.8s ease; }
-h2 {
-  font-size:3rem;
+.container { max-width:1400px; margin:0 auto; }
+.header { text-align:center; margin-bottom:40px; }
+h1 {
+  font-size:2.5rem;
   background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
   -webkit-background-clip:text; -webkit-text-fill-color:transparent;
-  background-clip:text; margin-bottom:10px; font-weight:800; letter-spacing:-1px;
+  background-clip:text; font-weight:800;
 }
-.subtitle { color:#a0a0b0; font-size:1.1rem; font-weight:300; }
-.search-container { margin-bottom:40px; animation:fadeInUp 0.8s ease 0.2s both; }
-.search-wrapper { position:relative; max-width:600px; margin:0 auto; }
-#searchInput {
-  width:100%; padding:18px 55px 18px 20px; font-size:1.05rem;
-  border:2px solid rgba(102,126,234,0.3); border-radius:15px;
-  background:rgba(30,30,50,0.6); backdrop-filter:blur(10px); color:#e0e0e0;
-  transition:all 0.3s ease; outline:none;
-}
-#searchInput::placeholder { color:#7a7a8c; }
-#searchInput:focus {
-  border-color:#667eea; background:rgba(30,30,50,0.8);
-  box-shadow:0 8px 30px rgba(102,126,234,0.2); transform:translateY(-2px);
-}
-.search-icon { position:absolute; right:20px; top:50%; transform:translateY(-50%);
-  color:#667eea; font-size:1.3rem; pointer-events:none;
-}
-.stats-container { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
-  gap:20px; margin-bottom:40px; animation:fadeInUp 0.8s ease 0.4s both;
-}
-.stat-card {
+.content-wrapper { display:grid; grid-template-columns:1fr 400px; gap:30px; }
+.left-panel { }
+.right-panel { 
   background:rgba(30,30,50,0.6); backdrop-filter:blur(10px);
-  border:1px solid rgba(102,126,234,0.2); border-radius:15px; padding:25px; text-align:center;
+  border:1px solid rgba(102,126,234,0.3); border-radius:20px; 
+  padding:25px; height:fit-content; position:sticky; top:20px;
+  max-height:calc(100vh - 40px); overflow-y:auto;
+}
+.search-box {
+  margin-bottom:30px;
+  position:relative;
+}
+#searchInput {
+  width:100%; padding:15px 20px; font-size:1rem;
+  border:2px solid rgba(102,126,234,0.3); border-radius:12px;
+  background:rgba(30,30,50,0.6); color:#e0e0e0; outline:none;
+}
+#searchInput:focus { border-color:#667eea; }
+.category-section {
+  background:rgba(30,30,50,0.6); backdrop-filter:blur(10px);
+  border:1px solid rgba(102,126,234,0.2); border-radius:15px;
+  padding:25px; margin-bottom:25px;
+}
+.category-header {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:20px; padding-bottom:15px;
+  border-bottom:2px solid rgba(102,126,234,0.3);
+}
+.category-title {
+  font-size:1.4rem; font-weight:700; color:#667eea;
+}
+.category-count {
+  background:rgba(102,126,234,0.2); padding:5px 15px;
+  border-radius:20px; font-size:0.9rem; color:#a8b3ff;
+}
+.contestants-list {
+  display:grid; gap:10px;
+}
+.contestant-item {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:15px; background:rgba(102,126,234,0.1);
+  border:1px solid rgba(102,126,234,0.2); border-radius:10px;
   transition:all 0.3s ease;
 }
-.stat-card:hover {
-  transform:translateY(-5px); box-shadow:0 10px 30px rgba(102,126,234,0.3);
-  border-color:#667eea;
+.contestant-item:hover {
+  background:rgba(102,126,234,0.2); transform:translateX(5px);
 }
-.stat-number {
-  font-size:2.5rem; font-weight:700;
+.contestant-name { font-weight:500; color:#e0e0e0; }
+.select-btn {
+  padding:8px 20px; border:2px solid rgba(102,126,234,0.4);
+  background:rgba(102,126,234,0.1); color:#667eea;
+  border-radius:8px; font-weight:600; cursor:pointer;
+  transition:all 0.3s ease; font-size:0.9rem;
+}
+.select-btn:hover {
+  background:rgba(102,126,234,0.2); transform:scale(1.05);
+}
+.select-btn.selected {
   background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
-  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  color:white; border-color:#667eea;
 }
-.stat-label { color:#a0a0b0; font-size:0.95rem; margin-top:8px; }
-.contestants-grid {
-  display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
-  gap:25px; animation:fadeInUp 0.8s ease 0.6s both;
+.selected-panel-header {
+  font-size:1.3rem; font-weight:700; color:#667eea;
+  margin-bottom:20px; padding-bottom:15px;
+  border-bottom:2px solid rgba(102,126,234,0.3);
 }
-.contestant-card {
-  background:rgba(30,30,50,0.6); backdrop-filter:blur(10px);
-  border:1px solid rgba(102,126,234,0.2); border-radius:20px; padding:30px;
-  transition:all 0.4s cubic-bezier(0.175,0.885,0.32,1.275); position:relative; overflow:hidden;
+.selected-category {
+  margin-bottom:25px;
 }
-.contestant-card::before {
-  content:''; position:absolute; top:0; left:0; width:100%; height:4px;
-  background:linear-gradient(90deg,#667eea 0%,#764ba2 100%);
-  transform:scaleX(0); transform-origin:left; transition:transform 0.4s ease;
+.selected-category-title {
+  font-size:1.1rem; font-weight:600; color:#a8b3ff;
+  margin-bottom:10px; display:flex; justify-content:space-between;
+  align-items:center;
 }
-.contestant-card:hover::before { transform:scaleX(1); }
-.contestant-card:hover { transform:translateY(-10px) scale(1.02);
-  box-shadow:0 20px 40px rgba(102,126,234,0.3); border-color:#667eea;
+.selected-list {
+  display:grid; gap:8px;
 }
-.contestant-number {
-  position:absolute; top:15px; right:15px;
-  background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
-  color:white; width:45px; height:45px; border-radius:50%;
-  display:flex; align-items:center; justify-content:center;
-  font-weight:700; font-size:1.1rem; box-shadow:0 4px 15px rgba(102,126,234,0.4);
+.selected-item {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 15px; background:rgba(102,126,234,0.15);
+  border-radius:8px; font-size:0.95rem;
 }
-.contestant-name { font-size:1.4rem; font-weight:600; color:#ffffff; margin-bottom:8px; padding-right:50px; }
-.contestant-category {
-  display:inline-block; padding:6px 14px;
-  background:rgba(102,126,234,0.2); border:1px solid rgba(102,126,234,0.4);
-  border-radius:20px; font-size:0.85rem; color:#a8b3ff; margin-top:10px;
+.selected-item-name { color:#e0e0e0; }
+.remove-btn {
+  background:rgba(255,107,107,0.2); border:1px solid rgba(255,107,107,0.4);
+  color:#ff6b6b; padding:4px 10px; border-radius:6px;
+  cursor:pointer; font-size:0.85rem; transition:all 0.3s ease;
 }
-.no-results { text-align:center; padding:60px 20px; color:#7a7a8c; font-size:1.2rem; animation:fadeIn 0.5s ease; }
-.no-results-icon { font-size:4rem; margin-bottom:20px; opacity:0.5; }
-@keyframes fadeInDown { from{opacity:0; transform:translateY(-30px);} to{opacity:1; transform:translateY(0);} }
-@keyframes fadeInUp { from{opacity:0; transform:translateY(30px);} to{opacity:1; transform:translateY(0);} }
-@keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
-@media(max-width:768px){
-  h2{font-size:2rem;}
-  .contestants-grid{grid-template-columns:1fr;}
-  .stats-container{grid-template-columns:repeat(2,1fr);}
+.remove-btn:hover {
+  background:rgba(255,107,107,0.3); transform:scale(1.1);
+}
+.export-section {
+  margin-top:20px; padding-top:20px;
+  border-top:2px solid rgba(102,126,234,0.3);
+}
+.export-btn {
+  width:100%; padding:12px; background:linear-gradient(135deg,#4ade80 0%,#16a34a 100%);
+  color:white; border:none; border-radius:10px; font-weight:600;
+  cursor:pointer; font-size:1rem; transition:all 0.3s ease;
+}
+.export-btn:hover {
+  transform:translateY(-2px); box-shadow:0 5px 20px rgba(74,222,128,0.4);
+}
+.clear-btn {
+  width:100%; padding:12px; background:rgba(255,107,107,0.2);
+  border:2px solid rgba(255,107,107,0.4); color:#ff6b6b;
+  border-radius:10px; font-weight:600; cursor:pointer;
+  font-size:1rem; transition:all 0.3s ease; margin-top:10px;
+}
+.clear-btn:hover {
+  background:rgba(255,107,107,0.3); transform:translateY(-2px);
+}
+.empty-state {
+  text-align:center; padding:40px 20px; color:#7a7a8c;
+}
+@media(max-width:1200px){
+  .content-wrapper { grid-template-columns:1fr; }
+  .right-panel { position:relative; top:0; max-height:none; }
 }
 </style>
 </head>
 <body>
 <div class="container">
 <div class="header">
-  <h2>🏆 ผู้เข้าแข่งขัน</h2>
-  <p class="subtitle">ระบบจัดการผู้เข้าร่วมการแข่งขัน</p>
+  <h1>🏆 ระบบคัดเลือกนักกีฬา</h1>
 </div>
 
-<div class="search-container">
-  <div class="search-wrapper">
-    <input type="text" id="searchInput" placeholder="🔍 ค้นหาชื่อผู้เข้าแข่งขัน..." autocomplete="off">
-    <span class="search-icon">⚡</span>
+<div class="content-wrapper">
+  <div class="left-panel">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="🔍 ค้นหาชื่อนักกีฬา...">
+    </div>
+    <div id="categoriesContainer"></div>
+  </div>
+
+  <div class="right-panel">
+    <div class="selected-panel-header">📋 รายชื่อที่คัดเลือก</div>
+    <div id="selectedContainer">
+      <div class="empty-state">ยังไม่มีรายชื่อที่คัดเลือก</div>
+    </div>
+    <div class="export-section" id="exportSection" style="display:none;">
+      <button class="export-btn" onclick="exportSelected()">📥 ส่งออกรายชื่อ</button>
+      <button class="clear-btn" onclick="clearAll()">🗑️ ล้างทั้งหมด</button>
+    </div>
   </div>
 </div>
-
-<div class="stats-container">
-  <div class="stat-card">
-    <div class="stat-number" id="totalCount">0</div>
-    <div class="stat-label">ผู้เข้าแข่งขันทั้งหมด</div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-number" id="categoryCount">0</div>
-    <div class="stat-label">ประเภทการแข่งขัน</div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-number" id="filteredCount">0</div>
-    <div class="stat-label">ผลการค้นหา</div>
-  </div>
-</div>
-
-<div class="contestants-grid" id="contestantsGrid"></div>
 </div>
 
 <script>
-// ข้อมูลผู้เข้าแข่งขันทั้งหมด (64 รายการ)
-const contestants = [
-  {id:1,name:"ณฐพงศ์ หนูห่วง",category:"Valorant"},
-  {id:2,name:"อธิป เต่าทอง",category:"เปตอง ชายเดี่ยว"},
-  {id:3,name:"ชยพล โคกทัพ",category:"หมากรุก ชาย"},
-  {id:4,name:"ณัฐสิทธิ์ มีกำเนิด",category:"ชักเย่อ ชาย"},
-  {id:5,name:"ดลภัคร สุขสมจิตร",category:"ฟุตซอล ชาย"},
-  {id:6,name:"กิตติญาทร นาท",category:"Rov"},
-  {id:7,name:"เพชรรัตน์ เข็มเพ็ชร",category:"เปตอง หญิงคู่"},
-  {id:8,name:"ณฐนนท์ เหมือนเอี่ยม",category:"แบดมินตัน ชายเดี่ยว"},
-  {id:9,name:"ณฐนนท์ เหมือนเอี่ยม",category:"แบดมินตัน ชายคู่"},
-  {id:10,name:"ธนาธิป หอมชื่น",category:"เทเบิลเทนนิส ชายเดี่ยว"},
-  {id:11,name:"ภูริภัทร ปักษาไพร",category:"แบดมินตัน ชายเดี่ยว"},
-  {id:12,name:"กิตติศักดิ์ เทพเภา",category:"ฟุตซอล ชาย"},
-  {id:13,name:"ศิรสิทธิ์ อุดม",category:"ฟุตซอล ชาย"},
-  {id:14,name:"ธเนศ เจริญธนวัฒน์",category:"ชักเย่อ ชาย"},
-  {id:15,name:"อมลรดา ศรีพรหมมินทร์",category:"เปตอง หญิงคู่"},
-  {id:16,name:"คอปเตอร์",category:"บาสเกตบอล ทีมชาย"},
-  {id:17,name:"คอปเตอร์",category:"กินวิบาก ชาย"},
-  {id:18,name:"ชวกร คำแสง",category:"ฟุตซอล ชาย"},
-  {id:19,name:"ณัฐภัทร อังกาบ",category:"วิ่งเปรี้ยว"},
-  {id:20,name:"ธนกฤต อิ่มเต็ม",category:"Valorant"},
-  {id:21,name:"รัฐตะวัณ กอบแป",category:"เทเบิลเทนนิส ชายคู่"},
-  {id:22,name:"รัฐตะวัณ กอบแป",category:"บาสเกตบอล ทีมชาย"},
-  {id:23,name:"วีระชัย ไทรชมภู",category:"เทเบิลเทนนิส ชายเดี่ยว"},
-  {id:24,name:"คริส รักการ",category:"ฟุตซอล ชาย"},
-  {id:25,name:"คริส รักการ",category:"Valorant"},
-  {id:26,name:"จิรายุ เทพพิทักษ์",category:"ฟุตซอล ชาย"},
-  {id:27,name:"กิตติพงษ์ พิมเสน",category:"Pubg mobile"},
-  {id:28,name:"จักรีวุฒิ พรหมมินทร์",category:"Valorant"},
-  {id:29,name:"อธินา",category:"แบดมินตัน หญิงเดี่ยว"},
-  {id:30,name:"อธินา",category:"แบดมินตัน หญิงคู่"},
-  {id:31,name:"อธินา",category:"แบดมินตัน คู่ผสม"},
-  {id:32,name:"อธินา",category:"เทเบิลเทนนิส หญิงเดี่ยว"},
-  {id:33,name:"อธินา",category:"แชร์บอล"},
-  {id:34,name:"จักรีวิทย์ พรหมเมือง",category:"หมากรุก ชาย"},
-  {id:35,name:"จักรีวิทย์ พรหมเมือง",category:"ชักเย่อ ชาย"},
-  {id:36,name:"อธินา",category:"หมากฮอส"},
-  {id:37,name:"สุรวุธ จิ๋วเมือง",category:"Valorant"},
-  {id:38,name:"จักรีวิทย์ พรหมเมือง",category:"Valorant"},
-  {id:39,name:"กิตติญาทร นาท",category:"ชักเย่อ ชาย"},
-  {id:40,name:"อดิศร บัวสุวรรณ์",category:"Rov"},
-  {id:41,name:"อดิศร เต่าทอง",category:"Rov"},
-  {id:42,name:"อดิศร เต่าทอง",category:"กินวิบาก ชาย"},
-  {id:43,name:"อดิศร บัวสุวรรณ์",category:"กินวิบาก ชาย"},
-  {id:44,name:"อดิศร บัวสุวรรณ์",category:"วิ่งกระสอบ ชาย"},
-  {id:45,name:"รัฐตะวัณ กอบแป",category:"Rov"},
-  {id:46,name:"อธิป เต่าทอง",category:"เปตอง คู่ผสม"},
-  {id:47,name:"อธิป เต่าทอง",category:"Rov"},
-  {id:48,name:"อธิป เต่าทอง",category:"เปตอง ชายคู่"},
-  {id:49,name:"ชยพล โคกทัพ",category:"หมากรุก ชาย"},
-  {id:50,name:"ศิรวิชญ์ ปะละตุ่น",category:"หมากฮอส"},
-  {id:51,name:"ธีระพงษ์ สารภักดี",category:"ชักเย่อ ชาย"},
-  {id:52,name:"ศิรวิชญ์ ปะละตุ่น",category:"ชักเย่อ ชาย"},
-  {id:53,name:"ยศวรรธน์ ผาสุกานนท์",category:"Rov"},
-  {id:54,name:"ศิรวิชญ์ ปะละตุ่น",category:"Rov"},
-  {id:55,name:"อธินา",category:"ชักเย่อ ผสม"},
-  {id:56,name:"อธินา",category:"Pubg mobile"},
-  {id:57,name:"อธินา",category:"วอลเลย์บอล"},
-  {id:58,name:"อธินา",category:"บาสเกตบอล ทีมหญิง"},
-  {id:59,name:"สุรวุธ",category:"แบดมินตัน ชายคู่"},
-  {id:60,name:"ชวกร คำแสง",category:"วอลเลย์บอล"},
-  {id:61,name:"รณภูมิ สีแก้ว",category:"ฟุตซอล ชาย"},
-  {id:62,name:"กิตติญาทร นาท",category:"Valorant"},
-  {id:63,name:"คริส รักการ",category:"Valorant"},
-  {id:64,name:"ธนาธิป หอมชื่น, รัฐตะวัณ กอบแป",category:"เทเบิลเทนนิส ชายคู่"}
+const contestantsData = [
+  {"id":1,"name":"ณฐพงศ์ หนูห่วง","category":"Valorant"},{"id":2,"name":"อธิป เต่าทอง","category":"เปตอง ชายเดี่ยว"},{"id":3,"name":"ชยพล โคกทัพ","category":"หมากรุก ชาย"},{"id":4,"name":"ณัฐสิทธิ์ มีกำเนิด","category":"ชักเย่อ ชาย"},{"id":5,"name":"ดลภัคร สุขสมจิตร 14-2","category":"ฟุตซอล ชาย"},{"id":6,"name":"กิตติญาทร นาท","category":"Rov ชาย"},{"id":7,"name":"เพชรรัตน์ เข็มเพ็ชร","category":"เปตอง หญิงคู่"},{"id":8,"name":"นาย ณฐนนท์ เหมือนเอี่ยม","category":"แบดมินตัน ชายเดี่ยว"},{"id":9,"name":"นาย ณฐนนท์ เหมือนเอี่ยม","category":"แบดมินตัน ชายคู่"},{"id":10,"name":"นาย ธนาธิป หอมชื่น","category":"เทเบิลเทนนิส ชายเดี่ยว"},{"id":11,"name":"ภูริภัทร ปักษาไพร","category":"แบดมินตัน ชายเดี่ยว"},{"id":12,"name":"กิตติศักดิ์ เทพเภา","category":"ฟุตซอล ชาย"},{"id":13,"name":"ศิรสิทธิ์ อุดม","category":"ฟุตซอล ชาย"},{"id":14,"name":"ธเนศ เจริญธนวัฒน์","category":"ชักเย่อ ชาย"},{"id":15,"name":"อมลรดา ศรีพรหมมินทร์","category":"เปตอง หญิงคู่"},{"id":16,"name":"คอปเตอร์","category":"บาสเกตบอล ทีมชาย"},{"id":17,"name":"คอปเตอร์","category":"กินวิบาก ชาย"},{"id":18,"name":"ชวกร คำเเสง","category":"ฟุตซอล ชาย"},{"id":19,"name":"ณฐนนท์ เหมือนเอี่ยม","category":"แบดมินตัน คู่ผสม"},{"id":20,"name":"นาย อรรถพล มิ่งขวัญ","category":"ฟุตซอล ชาย"},{"id":21,"name":"มาศพล ปาจันทร์","category":"ฟุตซอล ชาย"},{"id":22,"name":"ศุภกฤต โอสถานุภาพ","category":"ฟุตซอล ชาย"},{"id":23,"name":"คริส รักการ","category":"ฟุตซอล ชาย"},{"id":24,"name":"นาย วีระชัย ไทรชมภู","category":"เทเบิลเทนนิส ชายเดี่ยว"},{"id":25,"name":"คริส รักการ","category":"Valorant"},{"id":26,"name":"รัฐตะวัณ กอบเเป","category":"เทเบิลเทนนิส ชายคู่"},{"id":27,"name":"รัฐตะวัณ กอบเเป","category":"บาสเกตบอล ทีมชาย"},{"id":28,"name":"ณัฐภัทร อังกาบ","category":"วิ่งเปรี้ยว"},{"id":29,"name":"ธนกฤต อิ่มเต็ม","category":"Valorant"},{"id":30,"name":"นาย ธนาธิป หอมชื่น","category":"เทเบิลเทนนิส ชายคู่"},{"id":31,"name":"นาย ธนาธิป หอมชื่น, นาย รัฐตะวัณ กอบแป","category":"เทเบิลเทนนิส ชายคู่"},{"id":32,"name":"จิรายุ เทพพิทักษ์","category":"ฟุตซอล ชาย"},{"id":33,"name":"กิตติพงษ์ พิมเสน","category":"Pubg mobile"},{"id":34,"name":"จักรีวุฒิ พรหมมินทร์","category":"Valorant"},{"id":35,"name":"อธินา","category":"แบดมินตัน หญิงเดี่ยว"},{"id":36,"name":"อธินา","category":"แบดมินตัน หญิงคู่"},{"id":37,"name":"อธินา","category":"แบดมินตัน คู่ผสม"},{"id":38,"name":"อธินา","category":"เทเบิลเทนนิส หญิงเดี่ยว"},{"id":39,"name":"อธินา","category":"แชร์บอล"},{"id":40,"name":"จักรีวิทย์ พรหมเมือง","category":"หมากรุก ชาย"},{"id":41,"name":"จักรีวุฒิ","category":"ชักเย่อ ชาย"},{"id":42,"name":"จักรีวิทย์ พรหมเมือง","category":"ชักเย่อ ชาย"},{"id":43,"name":"อธินา","category":"หมากฮอส"},{"id":44,"name":"สุรวุธ จิ๋วเมือง","category":"Valorant"},{"id":45,"name":"จักรีวิทย์ พรหมเมือง","category":"Valorant"},{"id":46,"name":"รัฐตะวัณ กอบเเป","category":"เทเบิลเทนนิส ชายเดี่ยว"},{"id":47,"name":"กิตติญาทร นาท","category":"ชักเย่อ ชาย"},{"id":48,"name":"อดิศร บัวสุวรรณ์","category":"Rov"},{"id":49,"name":"อดิศร เต่าทอง","category":"Rov"},{"id":50,"name":"อดิศร เต่าทอง","category":"กินวิบาก ชาย"},{"id":51,"name":"อดิศร บัวสุวรรณ์","category":"กินวิบาก ชาย"},{"id":52,"name":"อดิศร บัวสุวรรณ์","category":"วิ่งกระสอบ ชาย"},{"id":53,"name":"รัฐตะวัณ กอบเเป","category":"Rov"},{"id":54,"name":"อธิป เต่าทอง","category":"เปตอง คู่ผสม"},{"id":55,"name":"อธิป เต่าทอง","category":"Rov"},{"id":56,"name":"อธิป เต่าทอง","category":"เปตอง ชายคู่"},{"id":57,"name":"ชยพล โคกทัพ","category":"หมากรุก ชาย"},{"id":58,"name":"ศิรวิชญ์ ปะละตุ่น","category":"หมากฮอส"},{"id":59,"name":"นายธีระพงษ์ สารภักดี","category":"ชักเย่อ ชาย"},{"id":60,"name":"ศิรวิชญ์ ปะละตุ่น","category":"ชักเย่อ ชาย"},{"id":61,"name":"ยศวรรธน์ ผาสุกานนท์","category":"Rov"},{"id":62,"name":"ศิรวิชญ์ ปะละตุ่น","category":"Rov"},{"id":63,"name":"อธินา","category":"ชักเย่อ ผสม"},{"id":64,"name":"อธินา","category":"Pubg mobile"},{"id":65,"name":"อธินา","category":"วอลเลย์บอล"},{"id":66,"name":"อธินา","category":"บาสเกตบอล ทีมหญิง"},{"id":67,"name":"สุรวุธ","category":"แบดมินตัน ชายคู่"},{"id":68,"name":"ชวกร คำเเสง","category":"วอลเลย์บอล"},{"id":69,"name":"นาย.รณภูมิ สีเแก้ว","category":"ฟุตซอล ชาย"},{"id":70,"name":"ดลภัคร สุขสมจิตร","category":"efootball ชายเดี่ยว"},{"id":71,"name":"อรรถพล","category":"efootball ทีม"}
 ];
 
-// DOM Elements
-const searchInput = document.getElementById('searchInput');
-const contestantsGrid = document.getElementById('contestantsGrid');
-const totalCount = document.getElementById('totalCount');
-const categoryCount = document.getElementById('categoryCount');
-const filteredCount = document.getElementById('filteredCount');
+let selectedByCategory = {};
 
-// แสดงผู้เข้าแข่งขัน
-function displayContestants(data) {
-  if (data.length === 0) {
-    contestantsGrid.innerHTML = `<div class="no-results" style="grid-column:1/-1;">
-      <div class="no-results-icon">🔍</div><div>ไม่พบผู้เข้าแข่งขันที่ค้นหา</div></div>`;
-    filteredCount.textContent = '0';
-    return;
-  }
-  contestantsGrid.innerHTML = data.map(c => `
-    <div class="contestant-card">
-      <div class="contestant-number">${c.id}</div>
-      <div class="contestant-name">${c.name}</div>
-      <div class="contestant-category">${c.category}</div>
-    </div>
-  `).join('');
-  filteredCount.textContent = data.length;
+function groupByCategory(data) {
+  const grouped = {};
+  data.forEach(item => {
+    if (!grouped[item.category]) {
+      grouped[item.category] = [];
+    }
+    grouped[item.category].push(item);
+  });
+  return grouped;
 }
 
-// อัปเดตสถิติ
-function updateStats() {
-  const categories = new Set(contestants.map(c => c.category));
-  totalCount.textContent = contestants.length;
-  categoryCount.textContent = categories.size;
-}
-
-// ค้นหาผู้เข้าแข่งขัน
-searchInput.addEventListener('input', (e) => {
-  const searchTerm = e.target.value.toLowerCase().trim();
+function renderCategories(data) {
+  const grouped = groupByCategory(data);
+  const container = document.getElementById('categoriesContainer');
   
-  if (searchTerm === '') {
-    displayContestants(contestants);
+  container.innerHTML = Object.keys(grouped).sort().map(category => {
+    const items = grouped[category];
+    return `
+      <div class="category-section">
+        <div class="category-header">
+          <div class="category-title">${category}</div>
+          <div class="category-count">${items.length} คน</div>
+        </div>
+        <div class="contestants-list">
+          ${items.map(item => `
+            <div class="contestant-item">
+              <div class="contestant-name">${item.name}</div>
+              <button class="select-btn ${isSelected(item.id) ? 'selected' : ''}" 
+                      onclick="toggleSelection(${item.id}, '${category}', '${item.name.replace(/'/g, "\\'")}')">
+                ${isSelected(item.id) ? '✓ เลือกแล้ว' : '+ เลือก'}
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function isSelected(id) {
+  for (let cat in selectedByCategory) {
+    if (selectedByCategory[cat].some(item => item.id === id)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function toggleSelection(id, category, name) {
+  if (!selectedByCategory[category]) {
+    selectedByCategory[category] = [];
+  }
+  
+  const index = selectedByCategory[category].findIndex(item => item.id === id);
+  if (index > -1) {
+    selectedByCategory[category].splice(index, 1);
+    if (selectedByCategory[category].length === 0) {
+      delete selectedByCategory[category];
+    }
+  } else {
+    selectedByCategory[category].push({id, name});
+  }
+  
+  renderCategories(getCurrentData());
+  renderSelected();
+}
+
+function renderSelected() {
+  const container = document.getElementById('selectedContainer');
+  const exportSection = document.getElementById('exportSection');
+  
+  const hasSelected = Object.keys(selectedByCategory).length > 0;
+  exportSection.style.display = hasSelected ? 'block' : 'none';
+  
+  if (!hasSelected) {
+    container.innerHTML = '<div class="empty-state">ยังไม่มีรายชื่อที่คัดเลือก</div>';
     return;
   }
+  
+  container.innerHTML = Object.keys(selectedByCategory).sort().map(category => {
+    const items = selectedByCategory[category];
+    return `
+      <div class="selected-category">
+        <div class="selected-category-title">
+          <span>${category}</span>
+          <span style="font-size:0.9rem;">(${items.length})</span>
+        </div>
+        <div class="selected-list">
+          ${items.map(item => `
+            <div class="selected-item">
+              <div class="selected-item-name">${item.name}</div>
+              <button class="remove-btn" onclick="removeFromCategory('${category}', ${item.id})">✕</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
 
-  const filtered = contestants.filter(contestant => 
-    contestant.name.toLowerCase().includes(searchTerm) ||
-    contestant.category.toLowerCase().includes(searchTerm)
+function removeFromCategory(category, id) {
+  if (selectedByCategory[category]) {
+    const index = selectedByCategory[category].findIndex(item => item.id === id);
+    if (index > -1) {
+      selectedByCategory[category].splice(index, 1);
+      if (selectedByCategory[category].length === 0) {
+        delete selectedByCategory[category];
+      }
+    }
+  }
+  renderCategories(getCurrentData());
+  renderSelected();
+}
+
+function exportSelected() {
+  let text = '=== รายชื่อนักกีฬาที่คัดเลือก ===\n\n';
+  Object.keys(selectedByCategory).sort().forEach(category => {
+    text += `${category}\n`;
+    text += '-'.repeat(50) + '\n';
+    selectedByCategory[category].forEach((item, i) => {
+      text += `${i+1}. ${item.name}\n`;
+    });
+    text += '\n';
+  });
+  
+  const blob = new Blob([text], {type: 'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `รายชื่อนักกีฬา_${new Date().toLocaleDateString('th-TH')}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function clearAll() {
+  if (confirm('ต้องการล้างรายชื่อที่คัดเลือกทั้งหมดหรือไม่?')) {
+    selectedByCategory = {};
+    renderCategories(contestantsData);
+    renderSelected();
+  }
+}
+
+function getCurrentData() {
+  const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+  if (!searchTerm) return contestantsData;
+  return contestantsData.filter(item => 
+    item.name.toLowerCase().includes(searchTerm) || 
+    item.category.toLowerCase().includes(searchTerm)
   );
+}
 
-  displayContestants(filtered);
+document.getElementById('searchInput').addEventListener('input', () => {
+  renderCategories(getCurrentData());
 });
 
-// เริ่มต้นแสดงผล
-displayContestants(contestants);
-updateStats();
+renderCategories(contestantsData);
+renderSelected();
 </script>
 
 </body>
