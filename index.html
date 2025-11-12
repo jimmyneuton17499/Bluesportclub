@@ -175,6 +175,23 @@ const contestantsData = [
 
 let selectedByCategory = {};
 
+// โหลดข้อมูลจาก localStorage เมื่อเริ่มต้น
+function loadSavedData() {
+  const saved = localStorage.getItem('selectedAthletes');
+  if (saved) {
+    try {
+      selectedByCategory = JSON.parse(saved);
+    } catch (e) {
+      selectedByCategory = {};
+    }
+  }
+}
+
+// บันทึกข้อมูลลง localStorage
+function saveData() {
+  localStorage.setItem('selectedAthletes', JSON.stringify(selectedByCategory));
+}
+
 function groupByCategory(data) {
   const grouped = {};
   data.forEach(item => {
@@ -238,6 +255,7 @@ function toggleSelection(id, category, name) {
     selectedByCategory[category].push({id, name});
   }
   
+  saveData(); // บันทึกข้อมูล
   renderCategories(getCurrentData());
   renderSelected();
 }
@@ -285,6 +303,7 @@ function removeFromCategory(category, id) {
       }
     }
   }
+  saveData(); // บันทึกข้อมูล
   renderCategories(getCurrentData());
   renderSelected();
 }
@@ -312,6 +331,7 @@ function exportSelected() {
 function clearAll() {
   if (confirm('ต้องการล้างรายชื่อที่คัดเลือกทั้งหมดหรือไม่?')) {
     selectedByCategory = {};
+    saveData(); // บันทึกข้อมูล
     renderCategories(contestantsData);
     renderSelected();
   }
@@ -330,6 +350,8 @@ document.getElementById('searchInput').addEventListener('input', () => {
   renderCategories(getCurrentData());
 });
 
+// โหลดข้อมูลที่บันทึกไว้เมื่อเริ่มต้น
+loadSavedData();
 renderCategories(contestantsData);
 renderSelected();
 </script>
